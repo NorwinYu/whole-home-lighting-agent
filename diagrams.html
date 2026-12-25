@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>架构图 · 全屋智能照明 Agent</title>
+<meta name="description" content="全屋智能照明 Agent 设计方案 v2 的 7 张架构图：总体架构、请求时序、安全控制管线、对象与信任链、指令状态机与网关判定、两级指令与回读确认、唤醒可靠性时间线。">
+<meta name="theme-color" content="#070b14">
+<link rel="canonical" href="https://norwinyu.github.io/whole-home-lighting-agent/diagrams.html">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span><span>全屋智能照明 <em>Agent</em></span></a>
+  <nav class="nav" aria-label="站点导航">
+    <a href="全屋智能照明Agent设计-v2.html">v2 设计</a>
+    <a href="3D数据流可视化-v2.html">3D 数据流</a>
+    <a href="videos.html">演示视频</a>
+    <a href="diagrams.html" aria-current="page">架构图</a>
+    <a href="https://github.com/NorwinYu/whole-home-lighting-agent" rel="noopener">GitHub ↗</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap">
+  <header class="page-head">
+    <p class="kicker">Architecture diagrams</p>
+    <h1>架构图</h1>
+    <p class="lede">v2 的 7 张图，SVG 可无损放大，点击图片可查看原图。每张图在详细设计里都有对应的章节和文字说明。</p>
+  </header>
+
+  <div class="diagram-grid">
+    <figure class="diagram">
+      <a href="架构图/01-总体架构-v2.svg" aria-label="查看图 1 总体架构原图">
+        <img src="架构图/01-总体架构-v2.svg" width="1600" height="800" alt="图 1 总体架构：各层职责、四条边界和五种对象。" fetchpriority="high">
+      </a>
+      <figcaption>
+        <span>图 1 · 总体架构 — 带角标的组件是 v2 新增或改变的，七层职责与四条边界。</span>
+        <span><a href="架构图/01-总体架构-v2.png">PNG</a> · <a href="全屋智能照明Agent设计-v2.html#2-总体架构">第 2 章 →</a></span>
+      </figcaption>
+    </figure>
+
+    <figure class="diagram">
+      <a href="架构图/02-请求时序-v2.svg" aria-label="查看图 2 请求时序原图">
+        <img src="架构图/02-请求时序-v2.svg" width="1600" height="800" alt="图 2 请求时序：从用户说话到回读确认。" loading="lazy">
+      </a>
+      <figcaption>
+        <span>图 2 · 请求时序 — 按 v2 重画，步骤编号和 v1 不同，对应第 3 章的示例走查。</span>
+        <span><a href="架构图/02-请求时序-v2.png">PNG</a> · <a href="全屋智能照明Agent设计-v2.html#3-示例走查">第 3 章 →</a></span>
+      </figcaption>
+    </figure>
+
+    <figure class="diagram">
+      <a href="架构图/03-安全控制管线-v2.svg" aria-label="查看图 3 安全控制管线原图">
+        <img src="架构图/03-安全控制管线-v2.svg" width="1600" height="800" alt="图 3 安全控制管线：信封封存、七步确定性质检与编译。" loading="lazy">
+      </a>
+      <figcaption>
+        <span>图 3 · 安全控制管线 — 七步顺序和 v1 一致；v2 在第一步前增加信封封存，并把仲裁规则下沉到网关。</span>
+        <span><a href="架构图/03-安全控制管线-v2.png">PNG</a> · <a href="全屋智能照明Agent设计-v2.html#6-安全控制层">第 6 章 →</a></span>
+      </figcaption>
+    </figure>
+
+    <figure class="diagram">
+      <a href="架构图/05-对象与信任链.svg" aria-label="查看图 5 对象与信任链原图">
+        <img src="架构图/05-对象与信任链.svg" width="1600" height="800" alt="图 5 对象与信任链：一次请求经过的五种对象，以及各自的产生者和信任边界。" loading="lazy">
+      </a>
+      <figcaption>
+        <span>图 5 · 对象与信任链 — 一次请求经过的五种对象，每种都写清楚由谁产生、谁能改。</span>
+        <span><a href="架构图/05-对象与信任链.png">PNG</a> · <a href="全屋智能照明Agent设计-v2.html#23-五种对象">2.3 节 →</a></span>
+      </figcaption>
+    </figure>
+
+    <figure class="diagram">
+      <a href="架构图/06-指令状态机与网关判定.svg" aria-label="查看图 6 指令状态机与网关判定原图">
+        <img src="架构图/06-指令状态机与网关判定.svg" width="1600" height="800" alt="图 6 指令状态机与网关判定：左边是云端指令状态机，右边是网关的判定顺序。" loading="lazy">
+      </a>
+      <figcaption>
+        <span>图 6 · 指令状态机与网关判定 — 左边是云端每条指令的状态机，右边是网关收到指令后的判定顺序。取代 v1 的图 4。</span>
+        <span><a href="架构图/06-指令状态机与网关判定.png">PNG</a> · <a href="全屋智能照明Agent设计-v2.html#74-网关的判定">7.4 节 →</a></span>
+      </figcaption>
+    </figure>
+
+    <figure class="diagram">
+      <a href="架构图/07-两级指令与回读确认.svg" aria-label="查看图 7 两级指令与回读确认原图">
+        <img src="架构图/07-两级指令与回读确认.svg" width="1600" height="800" alt="图 7 两级指令与回读确认：家庭级指令、网关本地扇出和逐台回读。" loading="lazy">
+      </a>
+      <figcaption>
+        <span>图 7 · 两级指令与回读确认 — 家庭级指令、网关本地扇出，以及组播后的逐台回读。</span>
+        <span><a href="架构图/07-两级指令与回读确认.png">PNG</a> · <a href="全屋智能照明Agent设计-v2.html#77-网关本地扇出和回读确认">7.7 节 →</a></span>
+      </figcaption>
+    </figure>
+
+    <figure class="diagram">
+      <a href="架构图/08-唤醒可靠性时间线.svg" aria-label="查看图 8 唤醒可靠性时间线原图">
+        <img src="架构图/08-唤醒可靠性时间线.svg" width="1600" height="800" alt="图 8 唤醒可靠性时间线：三层触发、自检、错过补偿和兜底。" loading="lazy">
+      </a>
+      <figcaption>
+        <span>图 8 · 唤醒可靠性时间线 — 三层触发、自检、错过补偿与兜底；把“明早七点”当闹钟级承诺。</span>
+        <span><a href="架构图/08-唤醒可靠性时间线.png">PNG</a> · <a href="全屋智能照明Agent设计-v2.html#79-唤醒任务的可靠性">7.9 节 →</a></span>
+      </figcaption>
+    </figure>
+  </div>
+
+  <p class="note">v1 的图 1–图 4 仍在仓库的 <code>架构图/</code> 目录里；v2 的源文件（SVG）和生成脚本也在那里。图中文字说明详见 <a href="全屋智能照明Agent设计-v2.html">v2 详细设计</a>。</p>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <p><a href="./">← 回到首页</a> · <a href="videos.html">演示视频</a> · <a href="3D数据流可视化-v2.html">打开 3D 数据流</a></p>
+    <p>全屋智能照明 Agent · v2</p>
+  </div>
+</footer>
+</body>
+</html>

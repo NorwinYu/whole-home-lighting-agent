@@ -1,0 +1,24 @@
+{
+  "steps": [
+    {
+      "step_id": "s1",
+      "tool": "scene.activate",
+      "args": { "scene": "sleep", "scope": { "type": "home" }, "transition_ms": 3000 }
+    },
+    {
+      "step_id": "s2",
+      "tool": "schedule.create",
+      "args": {
+        "scene": "wake_up",
+        "scope": { "type": "room", "room_id": "master_bedroom" },
+        "time": { "expr": "明早七点", "day_ref": "tomorrow_morning", "hour": 7, "minute": 0 },
+        "repeat": "once"
+      }
+    }
+  ],
+  "assumptions": [
+    "“家里的灯”按睡眠场景模板处理",
+    "“叫醒”按主卧灯光渐亮处理，只在明早执行一次"
+  ],
+  "clarification": null
+}

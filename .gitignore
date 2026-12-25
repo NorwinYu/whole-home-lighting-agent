@@ -1,0 +1,16 @@
+# macOS / editor junk
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Generated static site (rebuilt in CI by scripts/build_site.py)
+_site/
+node_modules/

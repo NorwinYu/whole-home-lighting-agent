@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/lighting-agent/proposal.schema.json",
+  "title": "Action Plan 提案：模型唯一可写的部分（节选五个写工具）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["steps", "assumptions", "clarification"],
+  "properties": {
+    "steps": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/step" } },
+    "assumptions": { "type": "array", "maxItems": 5, "items": { "type": "string", "maxLength": 80 } },
+    "clarification": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["question"],
+          "properties": {
+            "question": { "type": "string", "maxLength": 60 },
+            "options": { "type": "array", "maxItems": 4, "items": { "type": "string", "maxLength": 20 } }
+          }
+        }
+      ]
+    }
+  },
+  "if": { "properties": { "clarification": { "type": "object" } } },
+  "then": { "properties": { "steps": { "maxItems": 0 } } },
+  "$defs": {
+    "room_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$" },
+    "selector": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["type"],
+          "properties": { "type": { "const": "home" } } },
+        { "type": "object", "additionalProperties": false, "required": ["type"],
+          "properties": { "type": { "const": "here" } } },
+        { "type": "object", "additionalProperties": false, "required": ["type", "room_id"],
+          "properties": { "type": { "const": "room" }, "room_id": { "$ref": "#/$defs/room_id" } } },
+        { "type": "object", "additionalProperties": false, "required": ["type", "alias"],
+          "properties": { "type": { "const": "light" }, "alias": { "type": "string", "maxLength": 30 } } }
+      ]
+    },
+    "transition_ms": { "type": "integer", "minimum": 0, "maximum": 60000 },
+    "guards": {
+      "type": "array", "maxItems": 3,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["if", "then"],
+        "properties": {
+          "if": { "enum": ["room_occupied", "room_empty", "after_sunset", "before_sunrise"] },
+          "room_id": { "$ref": "#/$defs/room_id" },
+          "then": { "enum": ["skip"] }
+        }
+      }
+    },
+    "time": {
+      "type": "object", "additionalProperties": false, "required": ["expr", "hour"],
+      "properties": {
+        "expr": { "type": "string", "maxLength": 40 },
+        "day_ref": { "enum": ["today", "tomorrow", "tomorrow_morning", null] },
+        "hour": { "type": "integer", "minimum": 0, "maximum": 23 },
+        "minute": { "type": "integer", "minimum": 0, "maximum": 59 }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step_id", "tool", "args"],
+      "properties": {
+        "step_id": { "type": "string", "pattern": "^s[1-8]$" },
+        "tool": { "enum": ["scene.activate", "light.set", "light.adjust", "scene.restore", "schedule.create"] },
+        "args": { "type": "object" },
+        "guards": { "$ref": "#/$defs/guards" }
+      },
+      "allOf": [
+        { "if": { "properties": { "tool": { "const": "scene.activate" } } },
+          "then": { "properties": { "args": {
+            "additionalProperties": false, "required": ["scene", "scope"],
+            "properties": {
+              "scene": { "type": "string", "pattern": "^[a-z_]{1,32}$" },
+              "scope": { "$ref": "#/$defs/selector" },
+              "transition_ms": { "$ref": "#/$defs/transition_ms" }
+            } } } } },
+        { "if": { "properties": { "tool": { "const": "light.set" } } },
+          "then": { "properties": { "args": {
+            "additionalProperties": false, "required": ["target"], "minProperties": 2,
+            "properties": {
+              "target": { "$ref": "#/$defs/selector" },
+              "on": { "type": "boolean" },
+              "brightness": { "type": "integer", "minimum": 1, "maximum": 100 },
+              "color_temp_k": { "type": "integer", "minimum": 1500, "maximum": 6500 },
+              "transition_ms": { "$ref": "#/$defs/transition_ms" }
+            } } } } },
+        { "if": { "properties": { "tool": { "const": "light.adjust" } } },
+          "then": { "properties": { "args": {
+            "additionalProperties": false, "required": ["target", "direction"],
+            "properties": {
+              "target": { "$ref": "#/$defs/selector" },
+              "direction": { "enum": ["brighter", "dimmer", "warmer", "cooler"] },
+              "amount": { "enum": ["small", "medium", "large"] }
+            } } } } },
+        { "if": { "properties": { "tool": { "const": "scene.restore" } } },
+          "then": { "properties": { "args": {
+            "additionalProperties": false, "required": ["snapshot"],
+            "properties": { "snapshot": { "const": "last" } } } } } },
+        { "if": { "properties": { "tool": { "const": "schedule.create" } } },
+          "then": { "properties": { "args": {
+            "additionalProperties": false, "required": ["scene", "scope", "time", "repeat"],
+            "properties": {
+              "scene": { "type": "string", "pattern": "^[a-z_]{1,32}$" },
+              "scope": { "$ref": "#/$defs/selector" },
+              "time": { "$ref": "#/$defs/time" },
+              "repeat": { "enum": ["once", "daily", "weekdays", "weekends"] }
+            } } } } }
+      ]
+    }
+  }
+}

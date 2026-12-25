@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全屋智能照明 Agent · 3D 数据流可视化</title>
+<style>
+:root{--bg:#070b16;--panel:#0c1322;--line:#1e2a40;--ink:#e6edf7;--muted:#8fa0b8;--accent:#60a5fa}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;background:var(--bg);color:var(--ink);overflow:hidden;font-size:13px;line-height:1.6}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:minmax(0,1fr) 58px;height:100%}
+#stage{position:relative;grid-column:1;grid-row:1;overflow:hidden;min-width:0}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#c.drag{cursor:grabbing}
+#labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.lb{position:absolute;left:0;top:0;opacity:0;transition:opacity .25s;will-change:transform}
+.lb.on{opacity:1}
+.lb>span{position:absolute;white-space:nowrap;transform:translate(-50%,-100%)}
+.lb.comp>span{margin-top:-4px;font-size:11.5px;padding:1px 7px;border-radius:5px;background:rgba(9,14,27,.82);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);color:#e6edf7}
+.lb.zone>span{transform:translate(-50%,7px);font-size:12.5px;padding:2px 10px;border-radius:6px;background:color-mix(in srgb,var(--c) 26%,#0a1020);border:1px solid var(--c);color:#fff}
+.lb.zone.edgeL>span{transform:translate(-100%,-50%);margin-left:-8px}.lb.zone.edgeR>span{transform:translate(0,-50%);margin-left:8px}.lb.zone.above>span{transform:translate(-50%,-100%)}
+.lb.zone b{font-weight:600}.lb.zone em{font-style:normal;opacity:.72;font-size:11px;margin-left:7px}
+.lb.room>span{transform:translate(-50%,-50%);font-size:11px;color:#a9b8cf;letter-spacing:.12em;text-shadow:0 1px 3px #000}
+.lb.mark{z-index:3}
+.lb.mark>span{transform:translate(-50%,9px);font-size:11px;line-height:1.35;padding:2px 8px;border-radius:10px;white-space:normal;width:max-content;max-width:172px;text-align:center;background:rgba(30,41,59,.92);border:1px solid #64748b;color:#e2e8f0}
+.lb.mark.ok>span{background:rgba(20,83,45,.92);border-color:#22c55e;color:#dcfce7}
+.lb.mark.x>span{background:rgba(127,29,29,.94);border-color:#f87171;color:#fee2e2}
+.lb.mark.warn>span{background:rgba(120,53,15,.94);border-color:#f59e0b;color:#fef3c7}
+.lb.mark.mute>span{background:rgba(15,23,42,.85);border:1px dashed #64748b;color:#94a3b8}
+.lb.badge{z-index:2}
+.lb.badge>span{transform:translate(-50%,31px);font-size:10.5px;padding:1px 7px;border-radius:4px;background:rgba(8,47,73,.9);border:1px solid #38bdf8;color:#e0f2fe}
+.lb.bubble{z-index:5}
+.lb.bubble>span{transform:translate(-50%,calc(-100% - 26px));white-space:normal;width:max-content;max-width:310px;font-size:12.5px;line-height:1.5;padding:8px 12px;border-radius:12px;background:#f8fafc;color:#0f172a;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.lb.bubble.reply>span{background:#1d4ed8;color:#fff}
+.lb.pkt{z-index:4}
+.lb.pkt>span{transform:translate(-50%,calc(-100% - 13px));font-size:11px;padding:0 8px;border-radius:9px;background:rgba(6,10,20,.88);border:1px solid var(--c);color:var(--c)}
+.lb.glyph>span{transform:translate(-50%,-50%);width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;font-size:13px;font-weight:700;color:#06101c;background:var(--c);box-shadow:0 0 10px var(--c)}
+.lb.note{z-index:4}
+.lb.note>span{transform:translate(-50%,calc(-100% - 27px));font-size:11.5px;padding:2px 9px;border-radius:6px;background:rgba(6,10,20,.92);border:1px solid var(--c);color:#fff}
+.lb.lost{z-index:4}
+.lb.lost>span{transform:translate(-50%,-50%);font-size:11.5px;padding:1px 8px;border-radius:9px;background:rgba(127,29,29,.94);border:1px solid #f87171;color:#fee2e2}
+#stage::before{content:"";position:absolute;left:0;right:0;top:0;height:104px;z-index:5;pointer-events:none;background:linear-gradient(rgba(7,11,22,.92),rgba(7,11,22,.7) 60%,rgba(7,11,22,0))}
+.ov{position:absolute;z-index:6}
+#topbar{left:16px;top:14px;right:412px;pointer-events:none}
+#topbar h1{margin:0 0 8px;font-size:17px;font-weight:600;letter-spacing:.02em}
+#topbar h1 small{font-size:12px;color:var(--muted);font-weight:400;margin-left:10px}
+#tabs{display:flex;gap:6px;flex-wrap:wrap;pointer-events:auto}
+button{font:inherit;color:var(--ink);background:rgba(17,26,45,.9);border:1px solid #2a3a57;border-radius:7px;padding:5px 11px;cursor:pointer}
+button:hover{border-color:#4b6594;background:#16233c}
+button.on{background:#1d4ed8;border-color:#60a5fa;color:#fff}
+#tabs button b{font-weight:600;margin-right:5px;opacity:.75}
+#hud{right:14px;top:14px;width:384px;background:rgba(9,14,27,.82);border:1px solid var(--line);border-radius:10px;padding:10px 12px;backdrop-filter:blur(6px)}
+#clock{font:600 20px/1.2 "SF Mono",Menlo,Consolas,monospace;letter-spacing:.02em}
+#clock small{font:400 11.5px/1.4 "PingFang SC",sans-serif;color:var(--muted);letter-spacing:0}
+#hudrows{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;margin-top:8px;font-size:11.5px}
+#hudrows>div{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
+#hudrows span{color:var(--muted)}#hudrows b{font:400 11px/1.75 "SF Mono",Menlo,Consolas,monospace}
+#clock{display:flex;align-items:baseline;gap:12px}
+.chip{display:inline-block;padding:0 7px;border-radius:9px;border:1px solid #22c55e;color:#86efac}
+.chip.down{border-color:#f87171;color:#fecaca;background:rgba(127,29,29,.5)}
+#legend{left:16px;bottom:12px;background:rgba(9,14,27,.78);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:11px;color:#c7d2e3;display:grid;grid-template-columns:auto auto;gap:1px 16px}
+#legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;box-shadow:0 0 7px currentColor;background:currentColor;vertical-align:-1px}
+#views{right:14px;bottom:12px;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:520px}
+#views button{padding:3px 9px;font-size:11.5px}
+#tip{pointer-events:none;max-width:280px;background:rgba(6,10,20,.95);border:1px solid #334155;border-radius:8px;padding:8px 10px;font-size:12px;display:none;z-index:9}
+#tip b{display:block;font-size:12.5px}#tip em{font-style:normal;color:var(--accent);font-size:11px}#tip p{margin:4px 0 0;color:#c7d2e3}
+#panel{grid-column:2;grid-row:1/3;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#p-head{padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+#p-scn{color:var(--accent);font-size:12px;letter-spacing:.04em}
+#p-idx{float:right;color:var(--muted);font-size:12px}
+#p-title{margin:6px 0 8px;font-size:17px;line-height:1.4;font-weight:600}
+#p-desc{color:#c7d2e3;font-size:13px}
+#p-desc ul,#p-desc ol{margin:6px 0 0;padding-left:18px}#p-desc li{margin:2px 0}
+#p-desc code,.call code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11.5px;background:#16203a;padding:0 4px;border-radius:3px}
+#p-body{flex:1;overflow:auto;padding:12px 18px 18px;min-height:0}
+.call{border-radius:8px;padding:8px 11px;margin:0 0 10px;font-size:12.5px}
+.call b{display:block;font-size:11px;letter-spacing:.08em;margin-bottom:2px}
+.call.key{background:rgba(30,58,138,.35);border:1px solid #2f4f9e}.call.key b{color:#93c5fd}
+.call.tipc{background:rgba(120,53,15,.3);border:1px solid #92590f}.call.tipc b{color:#fcd34d}
+pre{margin:0 0 12px;background:#060a14;border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow:auto;font:11.5px/1.55 "SF Mono",Menlo,Consolas,monospace;color:#cbd5e1;max-height:280px;white-space:pre-wrap;word-break:break-word}
+h4{margin:14px 0 6px;font-size:11px;letter-spacing:.1em;color:var(--muted);font-weight:500}
+#p-list{list-style:none;margin:0;padding:0;counter-reset:s}
+#p-list li{counter-increment:s;display:flex;gap:9px;padding:5px 8px;border-radius:6px;cursor:pointer;color:#a9b8cf;font-size:12.5px}
+#p-list li::before{content:counter(s);flex:0 0 19px;height:19px;border-radius:50%;border:1px solid #33435f;text-align:center;font-size:10.5px;line-height:18px;margin-top:1px}
+#p-list li:hover{background:#121c31}
+#p-list li.done{color:#7f93b0}#p-list li.done::before{background:#14532d;border-color:#22c55e;color:#bbf7d0}
+#p-list li.cur{background:#16233c;color:#fff}#p-list li.cur::before{background:#1d4ed8;border-color:#60a5fa;color:#fff}
+#bar{grid-column:1;grid-row:2;display:flex;align-items:center;gap:8px;padding:0 16px;border-top:1px solid var(--line);background:#0a101d}
+#bar .sp{flex:1;min-width:60px;display:flex;gap:3px;align-items:center;height:22px}
+#bar .seg{flex:1;height:6px;border-radius:3px;background:#1a2540;overflow:hidden;cursor:pointer}
+#bar .seg i{display:block;height:100%;width:0;background:#60a5fa}
+#bar .seg.done i{width:100%;background:#22c55e}
+#bar .hint{color:var(--muted);font-size:11px;white-space:nowrap}
+#play{min-width:74px}
+@media (max-width:1100px){#app{grid-template-columns:minmax(0,1fr) 320px}#legend{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="c"></canvas>
+    <div id="labels"></div>
+    <div id="topbar" class="ov">
+      <h1>全屋智能照明 Agent · 3D 数据流<small>“我要睡觉了，把家里的灯调好，明早七点叫醒我”</small></h1>
+      <div id="tabs"></div>
+    </div>
+    <div id="hud" class="ov">
+      <div id="clock">--:--:--<small></small></div>
+      <div id="hudrows"></div>
+    </div>
+    <div id="legend" class="ov"></div>
+    <div id="views" class="ov"></div>
+    <div id="tip" class="ov"></div>
+  </div>
+  <aside id="panel">
+    <div id="p-head">
+      <span id="p-idx"></span><span id="p-scn"></span>
+      <div id="p-title"></div>
+      <div id="p-desc"></div>
+    </div>
+    <div id="p-body">
+      <div id="p-extra"></div>
+      <h4>本场景步骤（点击跳转）</h4>
+      <ol id="p-list"></ol>
+    </div>
+  </aside>
+  <div id="bar">
+    <button id="prev" title="上一步（←）">◀ 上一步</button>
+    <button id="play" title="播放 / 暂停（空格）">暂停</button>
+    <button id="next" title="下一步（→）">下一步 ▶</button>
+    <div class="sp" id="segs"></div>
+    <button id="speed" title="播放速度">1×</button>
+    <button id="follow" class="on" title="镜头是否随步骤自动移动">镜头跟随</button>
+    <button id="lbl" title="组件标签显示方式">标签：自动</button>
+    <span class="hint">拖动旋转 · 右键/Shift 平移 · 滚轮缩放</span>
+  </div>
+</div>
+<script>/*__THREE__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>
